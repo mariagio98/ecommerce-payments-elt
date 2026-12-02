@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: fct_payment_settlements
+    description: >
+      Fact table at payment grain combining deduplicated e-commerce orders,
+      gateway payment settlements, and daily FX rates converted to EUR.
+    columns:
+      - name: payment_id
+        description: Unique identifier for each payment transaction.
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Associated order identifier.
+        tests:
+          - not_null
+      - name: payment_date
+        description: Date when the payment event occurred.
+        tests:
+          - not_null
+      - name: batch_date
+        description: Ingestion batch partition date (YYYY-MM-DD).
+        tests:
+          - not_null
+      - name: payment_currency
+        description: Original transaction currency code.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["EUR", "USD", "GBP"]
+      - name: settlement_status
+        description: Payment settlement state.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["settled", "voided"]
+      - name: gross_amount_eur
+        description: Gross payment amount converted to EUR.
+        tests:
+          - not_null
+      - name: net_settlement_amount_eur
+        description: Net payment amount after gateway fees, converted to EUR.
+        tests:
+          - not_null
+      - name: is_orphan_payment
+        description: True when a payment has no matching order in stg_orders.
+        tests:
+          - not_null
+      - name: has_amount_mismatch
+        description: True when payment gross amount differs from order gross amount by more than 0.01.
+        tests:
+          - not_null
